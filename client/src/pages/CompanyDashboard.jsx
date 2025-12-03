@@ -56,6 +56,16 @@ const CompanyDashboard = () => {
                     <Link to="/dashboard/invoices" className={`flex items-center gap-3 px-4 py-3 rounded-md ${isActive('/dashboard/invoices')}`}>
                         <span>📄</span> Generate Invoice
                     </Link>
+
+                    <Link to="/dashboard" className={`flex items-center gap-3 px-4 py-3 rounded-md ${isActive('/dashboard')}`}>
+    <span>🏠</span> Company Profile
+</Link>
+
+{/* NEW CLIENTS LINK */}
+<Link to="/dashboard/clients" className={`flex items-center gap-3 px-4 py-3 rounded-md ${isActive('/dashboard/clients')}`}>
+    <span>👥</span> Manage Clients
+</Link>
+
                 </nav>
 
                 <div className="p-4 border-t border-blue-500">

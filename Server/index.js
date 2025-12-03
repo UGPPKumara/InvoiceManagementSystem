@@ -10,6 +10,9 @@ const ServicePackage = require('./models/ServicePackage');
 const authRoutes = require('./routes/authRoutes');
 const companyRoutes = require('./routes/companyRoutes');
 const packageRoutes = require('./routes/packageRoutes');
+const Client = require('./models/Client');
+const Invoice = require('./models/Invoice');
+const InvoiceItem = require('./models/InvoiceItem');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,6 +31,8 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/companies', companyRoutes);
 app.use('/api/packages', packageRoutes);
+app.use('/api/clients', clientRoutes);
+app.use('/api/invoices', invoiceRoutes);
 
 // Start Server and Sync DB
 app.listen(PORT, async () => {
