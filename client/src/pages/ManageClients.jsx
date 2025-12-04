@@ -11,37 +11,35 @@ const ManageClients = () => {
         try {
             const res = await api.get('/clients');
             setClients(res.data);
-        } catch (err) {
-            console.error("Failed to load clients");
-        }
+        } catch (err) { console.error(err); }
     };
 
-    const handleAdd = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         try {
             await api.post('/clients', form);
             setForm({ name: '', email: '', address: '', phone: '' });
             loadClients();
-        } catch (err) {
-            alert("Failed to add client");
-        }
+        } catch (err) { alert('Error adding client'); }
     };
 
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-bold mb-4">Client Management</h1>
-            
+        <div className="space-y-6">
+            <h1 className="text-3xl font-bold text-gray-800">Clients</h1>
+
             {/* Add Client Form */}
-            <form onSubmit={handleAdd} className="bg-white p-4 rounded shadow mb-6 grid grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="bg-white p-6 rounded-lg shadow-md grid grid-cols-1 md:grid-cols-2 gap-4">
                 <input className="border p-2 rounded" placeholder="Client Name" value={form.name} onChange={e => setForm({...form, name: e.target.value})} required />
-                <input className="border p-2 rounded" placeholder="Email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required />
+                <input className="border p-2 rounded" type="email" placeholder="Email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required />
                 <input className="border p-2 rounded" placeholder="Phone" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
                 <input className="border p-2 rounded" placeholder="Address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
-                <button className="bg-blue-600 text-white py-2 rounded col-span-2 hover:bg-blue-700">Add Client</button>
+                <button className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 md:col-span-2">
+                    + Add Client
+                </button>
             </form>
 
             {/* Client List */}
-            <div className="bg-white rounded shadow overflow-hidden">
+            <div className="bg-white rounded-lg shadow overflow-hidden">
                 <table className="min-w-full">
                     <thead className="bg-gray-50">
                         <tr>
@@ -51,18 +49,19 @@ const ManageClients = () => {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
-                        {clients.map(c => (
-                            <tr key={c.id}>
-                                <td className="px-6 py-4">{c.name}</td>
-                                <td className="px-6 py-4">{c.email}</td>
-                                <td className="px-6 py-4">{c.phone}</td>
+                        {clients.map(client => (
+                            <tr key={client.id}>
+                                <td className="px-6 py-4 text-gray-900 font-medium">{client.name}</td>
+                                <td className="px-6 py-4 text-gray-500">{client.email}</td>
+                                <td className="px-6 py-4 text-gray-500">{client.phone}</td>
                             </tr>
                         ))}
-                        {clients.length === 0 && <tr><td colSpan="3" className="px-6 py-4 text-gray-500">No clients found.</td></tr>}
+                        {clients.length === 0 && <tr><td colSpan="3" className="p-4 text-center text-gray-400">No clients found.</td></tr>}
                     </tbody>
                 </table>
             </div>
         </div>
     );
 };
+
 export default ManageClients;

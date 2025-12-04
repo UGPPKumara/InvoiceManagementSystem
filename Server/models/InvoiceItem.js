@@ -7,10 +7,10 @@ const InvoiceItem = sequelize.define('InvoiceItem', {
     description: { type: DataTypes.STRING, allowNull: false },
     quantity: { type: DataTypes.INTEGER, defaultValue: 1 },
     price: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    invoiceId: { type: DataTypes.INTEGER, allowNull: false }
 });
 
-// Link items to the Invoice
-InvoiceItem.belongsTo(Invoice, { foreignKey: 'invoiceId', allowNull: false });
+InvoiceItem.belongsTo(Invoice, { foreignKey: 'invoiceId' });
 Invoice.hasMany(InvoiceItem, { foreignKey: 'invoiceId' });
 
 module.exports = InvoiceItem;

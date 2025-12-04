@@ -5,100 +5,124 @@ const InvoiceGenerator = () => {
     const [clients, setClients] = useState([]);
     const [packages, setPackages] = useState([]);
     const [selectedClient, setSelectedClient] = useState('');
-    const [cart, setCart] = useState([]); // Items to invoice
+    const [cart, setCart] = useState([]);
 
     useEffect(() => {
-        api.get('/clients').then(res => setClients(res.data));
-        api.get('/packages').then(res => setPackages(res.data));
+        const fetchData = async () => {
+            const cRes = await api.get('/clients');
+            const pRes = await api.get('/packages');
+            setClients(cRes.data);
+            setPackages(pRes.data);
+        };
+        fetchData();
     }, []);
 
     const addToInvoice = (pkg) => {
         setCart([...cart, { description: pkg.packageName, price: pkg.price, quantity: 1 }]);
     };
 
-    const handleCreateInvoice = async () => {
-        if(!selectedClient || cart.length === 0) return alert("Select Client and Items");
+    const handleGenerate = async () => {
+        if (!selectedClient || cart.length === 0) return alert('Please select a client and items');
         try {
             await api.post('/invoices', {
                 clientId: selectedClient,
                 items: cart,
-                dueDate: new Date().toISOString().split('T')[0]
+                dueDate: new Date().toISOString().split('T')[0] // Today
             });
-            alert("Invoice Created Successfully!");
+            alert('Invoice Generated Successfully!');
             setCart([]);
+            setSelectedClient('');
         } catch (err) {
-            alert("Failed to create invoice");
+            alert('Failed to generate invoice');
         }
     };
 
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
     return (
-        <div className="flex gap-6 h-full">
-            {/* Left: Selection Panel */}
-            <div className="w-1/2 space-y-6">
+        <div className="flex flex-col md:flex-row gap-6 h-[calc(100vh-100px)]">
+            {/* Left Column: Controls */}
+            <div className="md:w-1/2 space-y-6 overflow-y-auto">
                 
-                {/* 1. Select Client */}
-                <div className="bg-white p-4 rounded shadow">
-                    <h3 className="font-bold mb-2">1. Select Client</h3>
-                    <select className="w-full border p-2 rounded" onChange={e => setSelectedClient(e.target.value)}>
-                        <option value="">-- Choose Client --</option>
+                {/* Client Selector */}
+                <div className="bg-white p-6 rounded shadow">
+                    <h3 className="font-bold text-lg mb-4">1. Select Client</h3>
+                    <select 
+                        className="w-full border p-3 rounded bg-gray-50" 
+                        value={selectedClient} 
+                        onChange={(e) => setSelectedClient(e.target.value)}
+                    >
+                        <option value="">-- Choose a Client --</option>
                         {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                     </select>
                 </div>
 
-                {/* 2. Select Packages */}
-                <div className="bg-white p-4 rounded shadow">
-                    <h3 className="font-bold mb-2">2. Add Packages to Invoice</h3>
+                {/* Package List */}
+                <div className="bg-white p-6 rounded shadow">
+                    <h3 className="font-bold text-lg mb-4">2. Add Services</h3>
                     <div className="space-y-2">
                         {packages.map(pkg => (
-                            <div key={pkg.id} className="flex justify-between items-center border-b pb-2">
+                            <div key={pkg.id} className="flex justify-between items-center p-3 border rounded hover:bg-gray-50">
                                 <div>
                                     <div className="font-medium">{pkg.packageName}</div>
                                     <div className="text-sm text-gray-500">${pkg.price}</div>
                                 </div>
-                                <button onClick={() => addToInvoice(pkg)} className="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">+ Add</button>
+                                <button 
+                                    onClick={() => addToInvoice(pkg)}
+                                    className="bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200 font-bold"
+                                >
+                                    + Add
+                                </button>
                             </div>
                         ))}
+                        {packages.length === 0 && <p className="text-gray-400 text-sm">No packages available. Go create some!</p>}
                     </div>
                 </div>
             </div>
 
-            {/* Right: Invoice Preview */}
-            <div className="w-1/2 bg-white p-8 rounded shadow border border-gray-200 flex flex-col">
-                <h2 className="text-2xl font-bold text-gray-800 mb-6 text-right">INVOICE</h2>
-                
-                <div className="mb-8">
-                    <div className="text-gray-500 text-sm">Bill To:</div>
-                    <div className="font-bold text-lg">
-                        {clients.find(c => c.id == selectedClient)?.name || 'Select a Client'}
+            {/* Right Column: Invoice Preview */}
+            <div className="md:w-1/2 bg-white shadow-lg border rounded p-8 flex flex-col">
+                <div className="flex justify-between items-start mb-8">
+                    <div>
+                        <h2 className="text-4xl font-bold text-gray-800">INVOICE</h2>
+                        <p className="text-gray-500 mt-1">#{Date.now()}</p>
+                    </div>
+                    <div className="text-right">
+                        <p className="font-bold text-gray-700">Bill To:</p>
+                        <p className="text-xl text-blue-600">
+                            {clients.find(c => c.id == selectedClient)?.name || '...'}
+                        </p>
                     </div>
                 </div>
 
-                <table className="w-full mb-8">
+                <table className="w-full mb-auto">
                     <thead>
-                        <tr className="border-b-2 border-black">
+                        <tr className="border-b-2 border-gray-800">
                             <th className="text-left py-2">Description</th>
-                            <th className="text-right py-2">Qty</th>
-                            <th className="text-right py-2">Price</th>
-                            <th className="text-right py-2">Amount</th>
+                            <th className="text-right py-2 w-20">Price</th>
+                            <th className="text-right py-2 w-20">Total</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {cart.map((item, index) => (
-                            <tr key={index} className="border-b">
-                                <td className="py-2">{item.description}</td>
-                                <td className="py-2 text-right">{item.quantity}</td>
-                                <td className="py-2 text-right">${item.price}</td>
-                                <td className="py-2 text-right">${item.price * item.quantity}</td>
+                        {cart.map((item, i) => (
+                            <tr key={i} className="border-b border-gray-200">
+                                <td className="py-3">{item.description}</td>
+                                <td className="text-right py-3">${item.price}</td>
+                                <td className="text-right py-3">${item.price}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
 
-                <div className="mt-auto text-right text-2xl font-bold">
-                    Total: ${cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)}
+                <div className="border-t-2 border-gray-800 pt-4 mt-4 flex justify-between items-center">
+                    <span className="text-2xl font-bold text-gray-700">Total Due:</span>
+                    <span className="text-3xl font-bold text-blue-600">${total.toFixed(2)}</span>
                 </div>
 
-                <button onClick={handleCreateInvoice} className="mt-6 w-full bg-blue-700 text-white py-3 rounded font-bold hover:bg-blue-800">
+                <button 
+                    onClick={handleGenerate}
+                    className="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white py-4 rounded-lg text-lg font-bold shadow-md transition-colors"
+                >
                     Generate Invoice
                 </button>
             </div>

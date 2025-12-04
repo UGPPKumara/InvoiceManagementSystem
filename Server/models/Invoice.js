@@ -1,18 +1,18 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/db');
 const Company = require('./Company');
-const Client = require('./Client');
 
-const Invoice = sequelize.define('Invoice', {
+const Client = sequelize.define('Client', {
     id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-    invoiceNumber: { type: DataTypes.STRING, allowNull: false },
-    totalAmount: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-    status: { type: DataTypes.ENUM('Pending', 'Paid', 'Overdue'), defaultValue: 'Pending' },
-    dueDate: { type: DataTypes.DATEONLY }
+    name: { type: DataTypes.STRING, allowNull: false },
+    email: { type: DataTypes.STRING, allowNull: false },
+    address: { type: DataTypes.STRING },
+    phone: { type: DataTypes.STRING },
+    companyId: { type: DataTypes.INTEGER, allowNull: false }
 });
 
-// Relationships
-Invoice.belongsTo(Company, { foreignKey: 'companyId', allowNull: false }); // Who sent it?
-Invoice.belongsTo(Client, { foreignKey: 'clientId', allowNull: false });   // Who is it for?
+// Link to Company
+Client.belongsTo(Company, { foreignKey: 'companyId' });
+Company.hasMany(Client, { foreignKey: 'companyId' });
 
-module.exports = Invoice;
+module.exports = Client;

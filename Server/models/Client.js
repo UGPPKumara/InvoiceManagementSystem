@@ -8,10 +8,11 @@ const Client = sequelize.define('Client', {
     email: { type: DataTypes.STRING, allowNull: false },
     address: { type: DataTypes.STRING },
     phone: { type: DataTypes.STRING },
+    companyId: { type: DataTypes.INTEGER, allowNull: false }
 });
 
-// A Client belongs to a specific Company (Tenant)
-Client.belongsTo(Company, { foreignKey: 'companyId', allowNull: false });
+// Link to Company
+Client.belongsTo(Company, { foreignKey: 'companyId' });
 Company.hasMany(Client, { foreignKey: 'companyId' });
 
 module.exports = Client;
